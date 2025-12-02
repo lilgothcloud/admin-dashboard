@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Image Board - Социальная платформа</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/style/main.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <header>
+        <div class="logo">
+          <i class="fas fa-images"></i>
+          <span>ImageBoard</span>
+        </div>
+
+        <div class="notification-bell">
+          <i class="fas fa-bell"></i>
+          <span class="notification-count">3</span>
+        </div>
+      </header>
+
+      <div class="tab-container">
+        <div class="tab active" data-tab="upload">
+          <i class="fas fa-cloud-upload-alt"></i> Загрузка
+        </div>
+        <div class="tab" data-tab="feed">
+          <i class="fas fa-stream"></i> Лента
+        </div>
+        <div class="tab" data-tab="profile">
+          <i class="fas fa-user"></i> Профиль
+        </div>
+      </div>
+
+      <!-- Вкладка загрузки -->
+      <div id="upload-tab" class="tab-content active">
+        <div class="upload-area" id="drop-area">
+          <i class="fas fa-cloud-upload-alt"></i>
+          <h3>Загрузите изображение, GIF или видео</h3>
+          <p>Перетащите файлы сюда или нажмите кнопку ниже</p>
+          <button class="upload-btn" id="file-select-btn">Выбрать файлы</button>
+          <input
+            type="file"
+            id="file-input"
+            accept="image/*, video/*"
+            multiple
+            class="hidden"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="title">Название публикации</label>
+          <input
+            type="text"
+            id="title"
+            class="form-control"
+            placeholder="Введите название..."
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="description">Описание</label>
+          <textarea
+            id="description"
+            class="form-control"
+            rows="4"
+            placeholder="Добавьте описание..."
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Теги</label>
+          <input
+            type="text"
+            id="tag-input"
+            class="form-control"
+            placeholder="Добавьте теги через запятую..."
+          />
+          <div class="tags-input" id="tags-container">
+            <!-- Теги будут добавляться сюда -->
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Видимость</label>
+          <select id="visibility" class="form-control">
+            <option value="public">Публичная</option>
+            <option value="friends">Только друзья</option>
+            <option value="private">Приватная</option>
+          </select>
+        </div>
+
+        <div class="preview-container" id="preview-container">
+          <h4>Предпросмотр:</h4>
+          <div id="preview"></div>
+        </div>
+
+        <button
+          class="upload-btn"
+          style="width: 100%; margin-top: 20px"
+          id="publish-btn"
+        >
+          <i class="fas fa-paper-plane"></i> Опубликовать
+        </button>
+      </div>
+
+      <!-- Вкладка ленты -->
+      <div id="feed-tab" class="tab-content">
+        <div class="feed-header">
+          <div class="search-container">
+            <input
+              type="text"
+              class="search-input"
+              placeholder="Поиск по тегам, названию..."
+            />
+            <button class="search-btn"><i class="fas fa-search"></i></button>
+          </div>
+
+          <select class="filter-select" id="feed-filter">
+            <option value="newest">Сначала новые</option>
+            <option value="popular">По популярности</option>
+            <option value="oldest">Сначала старые</option>
+            <option value="most-commented">Самые обсуждаемые</option>
+          </select>
+        </div>
+
+        <div id="feed-posts">
+          <!-- Посты будут добавляться сюда динамически -->
+        </div>
+
+        <div class="loading" id="loading">
+          <p style="text-align: center; color: #8b949e">Загрузка постов...</p>
+        </div>
+      </div>
+
+      <!-- Вкладка профиля -->
+      <div id="profile-tab" class="tab-content">
+        <div class="profile-header">
+          <div class="profile-avatar-container">
+            <img
+              src="https://randomuser.me/api/portraits/men/32.jpg"
+              alt="Аватар"
+              class="profile-avatar"
+              id="profile-avatar"
+            />
+            <button class="avatar-upload-btn" id="avatar-upload-btn">
+              <i class="fas fa-camera"></i>
+            </button>
+            <input
+              type="file"
+              id="avatar-input"
+              accept="image/*"
+              class="hidden"
+            />
+          </div>
+
+          <div class="profile-info">
+            <h1 class="profile-name" id="profile-name">Александр Петров</h1>
+            <p class="profile-username">@alexpetrov</p>
+
+            <div id="profile-status-container">
+              <p class="profile-status" id="profile-status">
+                Люблю фотографировать природу и делиться снимками с друзьями!
+              </p>
+              <input
+                type="text"
+                class="status-input hidden"
+                id="status-input"
+                placeholder="Введите новый статус..."
+              />
+              <button class="profile-btn edit-profile-btn" id="edit-status-btn">
+                Изменить статус
+              </button>
+            </div>
+
+            <div class="profile-stats">
+              <div class="stat">
+                <div class="stat-value" id="posts-count">12</div>
+                <div class="stat-label">Публикаций</div>
+              </div>
+              <div class="stat">
+                <div class="stat-value" id="friends-count">47</div>
+                <div class="stat-label">Друзей</div>
+              </div>
+              <div class="stat">
+                <div class="stat-value" id="likes-count">328</div>
+                <div class="stat-label">Лайков</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-actions">
+            <button class="profile-btn edit-profile-btn" id="edit-profile-btn">
+              <i class="fas fa-edit"></i> Редактировать
+            </button>
+            <button class="profile-btn add-friend-btn" id="add-friend-btn">
+              <i class="fas fa-user-plus"></i> Добавить друзей
+            </button>
+          </div>
+        </div>
+
+        <div class="profile-posts-header">
+          <h2 class="profile-posts-title">Мои публикации</h2>
+          <select class="filter-select" id="profile-filter">
+            <option value="all">Все публикации</option>
+            <option value="images">Только изображения</option>
+            <option value="videos">Только видео</option>
+          </select>
+        </div>
+
+        <div class="profile-posts-grid" id="profile-posts">
+          <!-- Публикации пользователя будут добавляться сюда -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Шаблон поста для ленты -->
+    <template id="post-template">
+      <div class="post" data-post-id="">
+        <div class="post-header">
+          <div class="post-user">
+            <img src="" alt="Аватар" class="user-avatar" />
+            <div class="user-info">
+              <h4 class="user-name"></h4>
+              <span class="user-handle"></span>
+            </div>
+          </div>
+          <div class="post-time"></div>
+        </div>
+
+        <div class="post-content">
+          <h3 class="post-title"></h3>
+          <p class="post-description"></p>
+          <div class="post-media"></div>
+          <div class="post-tags"></div>
+        </div>
+
+        <div class="post-actions">
+          <div class="reactions">
+            <button class="reaction-btn like-btn" data-reaction="like">
+              <i class="far fa-heart"></i> <span class="like-count">0</span>
+            </button>
+            <button class="reaction-btn laugh-btn" data-reaction="laugh">
+              <i class="far fa-laugh"></i> <span class="laugh-count">0</span>
+            </button>
+            <button class="reaction-btn wow-btn" data-reaction="wow">
+              <i class="far fa-surprise"></i> <span class="wow-count">0</span>
+            </button>
+            <button class="reaction-btn sad-btn" data-reaction="sad">
+              <i class="far fa-sad-tear"></i> <span class="sad-count">0</span>
+            </button>
+          </div>
+
+          <div class="post-utils">
+            <button class="util-btn comment-btn">
+              <i class="far fa-comment"></i> Комментировать
+            </button>
+            <div class="dropdown">
+              <button class="util-btn">
+                <i class="fas fa-ellipsis-h"></i> Еще
+              </button>
+              <div class="dropdown-content">
+                <a href="#" class="download-btn">Скачать</a>
+                <a href="#" class="copy-link-btn">Копировать ссылку</a>
+                <a href="#" class="report-btn">Пожаловаться</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="comment-section">
+          <form class="comment-form">
+            <input
+              type="text"
+              class="comment-input"
+              placeholder="Напишите комментарий..."
+            />
+            <button type="submit" class="comment-btn">Отправить</button>
+          </form>
+
+          <div class="comments-list">
+            <!-- Комментарии будут добавляться сюда -->
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- Шаблон комментария -->
+    <template id="comment-template">
+      <div class="comment" data-comment-id="">
+        <div class="comment-header">
+          <div class="comment-user">
+            <img src="" alt="Аватар" class="comment-user-avatar" />
+            <span class="comment-user-name"></span>
+          </div>
+          <div class="comment-time"></div>
+        </div>
+        <div class="comment-text"></div>
+        <div class="comment-actions">
+          <button class="comment-action reply-btn">
+            <i class="fas fa-reply"></i> Ответить
+          </button>
+          <button class="comment-action like-comment-btn">
+            <i class="far fa-heart"></i>
+            <span class="comment-like-count">0</span>
+          </button>
+        </div>
+      </div>
+    </template>
+
+    <!-- Шаблон публикации в профиле -->
+    <template id="profile-post-template">
+      <div class="profile-post" data-post-id="">
+        <img src="" alt="Публикация" class="profile-post-img" />
+        <div class="profile-post-info">
+          <h4 class="profile-post-title"></h4>
+          <p class="profile-post-date"></p>
+          <div class="profile-post-actions">
+            <button class="profile-post-action like-post-btn">
+              <i class="far fa-heart"></i>
+              <span class="profile-post-likes">0</span>
+            </button>
+            <button class="profile-post-action comment-post-btn">
+              <i class="far fa-comment"></i>
+              <span class="profile-post-comments">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <script>
+      // Данные приложения
+      const appData = {
+        currentUser: {
+          id: 1,
+          name: "Александр Петров",
+          username: "@alexpetrov",
+          avatar: "https://randomuser.me/api/portraits/men/32.jpg",
+          status:
+            "Люблю фотографировать природу и делиться снимками с друзьями!",
+          postsCount: 12,
+          friendsCount: 47,
+          likesCount: 328,
+        },
+        posts: [
+          {
+            id: 1,
+            userId: 2,
+            userName: "Мария Иванова",
+            userHandle: "@maria_photo",
+            userAvatar: "https://randomuser.me/api/portraits/women/44.jpg",
+            title: "Закат в горах",
+            description:
+              "Невероятный закат, который удалось запечатлеть во время похода в Альпах. Природа — лучший художник!",
+            media: {
+              type: "image",
+              url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+              alt: "Закат в горах",
+            },
+            tags: ["природа", "горы", "закат", "пейзаж"],
+            time: "2 часа назад",
+            reactions: {
+              like: 24,
+              laugh: 3,
+              wow: 7,
+              sad: 1,
+            },
+            comments: [
+              {
+                id: 101,
+                userId: 3,
+                userName: "Иван Сидоров",
+                userAvatar: "https://randomuser.me/api/portraits/men/22.jpg",
+                text: "Очень красиво! Где именно сделано фото?",
+                time: "1 час назад",
+                likes: 2,
+                replies: [],
+              },
+              {
+                id: 102,
+                userId: 4,
+                userName: "Ольга Новикова",
+                userAvatar: "https://randomuser.me/api/portraits/women/33.jpg",
+                text: "Восхитительные цвета!",
+                time: "45 минут назад",
+                likes: 5,
+                replies: [],
+              },
+            ],
+          },
+          {
+            id: 2,
+            userId: 3,
+            userName: "Иван Сидоров",
+            userHandle: "@ivan_travel",
+            userAvatar: "https://randomuser.me/api/portraits/men/22.jpg",
+            title: "Морское приключение",
+            description:
+              "Отличный день на яхте! Море было спокойным, а погода — идеальной.",
+            media: {
+              type: "video",
+              url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+              alt: "Видео на яхте",
+            },
+            tags: ["море", "яхта", "отпуск", "приключения"],
+            time: "5 часов назад",
+            reactions: {
+              like: 42,
+              laugh: 8,
+              wow: 12,
+              sad: 0,
+            },
+            comments: [
+              {
+                id: 201,
+                userId: 1,
+                userName: "Александр Петров",
+                userAvatar: "https://randomuser.me/api/portraits/men/32.jpg",
+                text: "Выглядит потрясающе! Где это было?",
+                time: "3 часа назад",
+                likes: 3,
+                replies: [],
+              },
+            ],
+          },
+          {
+            id: 3,
+            userId: 4,
+            userName: "Ольга Новикова",
+            userHandle: "@olga_artist",
+            userAvatar: "https://randomuser.me/api/portraits/women/33.jpg",
+            title: "Уличное искусство",
+            description:
+              "Нашел этот удивительный мурал в центре города. Художник — настоящий талант!",
+            media: {
+              type: "image",
+              url: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+              alt: "Уличное граффити",
+            },
+            tags: ["искусство", "граффити", "город", "улица"],
+            time: "1 день назад",
+            reactions: {
+              like: 18,
+              laugh: 2,
+              wow: 5,
+              sad: 0,
+            },
+            comments: [],
+          },
+        ],
+        userPosts: [
+          {
+            id: 101,
+            title: "Лесная тропа",
+            image:
+              "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80",
+            date: "2 дня назад",
+            likes: 24,
+            comments: 7,
+          },
+          {
+            id: 102,
+            title: "Город ночью",
+            image:
+              "https://images.unsplash.com/photo-1519501025264-65ba15a82390?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80",
+            date: "4 дня назад",
+            likes: 31,
+            comments: 12,
+          },
+          {
+            id: 103,
+            title: "Пляжный закат",
+            image:
+              "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80",
+            date: "1 неделю назад",
+            likes: 56,
+            comments: 9,
+          },
+        ],
+      };
+
+      // Переменные состояния
+      let currentTab = "upload";
+      let tags = [];
+      let selectedFiles = [];
+      let userReactions = {}; // Хранит реакции пользователя на посты {postId: reactionType}
+
+      // Инициализация приложения
+      document.addEventListener("DOMContentLoaded", function () {
+        initializeTabs();
+        initializeUploadTab();
+        initializeFeedTab();
+        initializeProfileTab();
+        loadFeedPosts();
+        loadUserPosts();
+      });
+
+      // Инициализация вкладок
+      function initializeTabs() {
+        const tabs = document.querySelectorAll(".tab");
+        tabs.forEach((tab) => {
+          tab.addEventListener("click", function () {
+            const tabId = this.getAttribute("data-tab");
+            switchTab(tabId);
+          });
+        });
+      }
+
+      function switchTab(tabId) {
+        // Обновляем активную вкладку
+        document.querySelectorAll(".tab").forEach((tab) => {
+          tab.classList.remove("active");
+          if (tab.getAttribute("data-tab") === tabId) {
+            tab.classList.add("active");
+          }
+        });
+
+        // Показываем соответствующее содержимое
+        document.querySelectorAll(".tab-content").forEach((content) => {
+          content.classList.remove("active");
+        });
+
+        document.getElementById(`${tabId}-tab`).classList.add("active");
+        currentTab = tabId;
+
+        // Если переключаемся на ленту, обновляем посты
+        if (tabId === "feed") {
+          loadFeedPosts();
+        }
+
+        // Если переключаемся на профиль, обновляем данные
+        if (tabId === "profile") {
+          updateProfileInfo();
+        }
+      }
+
+      // Инициализация вкладки загрузки
+      function initializeUploadTab() {
+        const dropArea = document.getElementById("drop-area");
+        const fileInput = document.getElementById("file-input");
+        const fileSelectBtn = document.getElementById("file-select-btn");
+        const tagInput = document.getElementById("tag-input");
+        const publishBtn = document.getElementById("publish-btn");
+
+        // Обработка клика по кнопке выбора файла
+        fileSelectBtn.addEventListener("click", function () {
+          fileInput.click();
+        });
+
+        // Обработка выбора файлов через input
+        fileInput.addEventListener("change", function () {
+          handleFiles(this.files);
+        });
+
+        // Обработка перетаскивания файлов
+        ["dragenter", "dragover", "dragleave", "drop"].forEach((eventName) => {
+          dropArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+
+        ["dragenter", "dragover"].forEach((eventName) => {
+          dropArea.addEventListener(eventName, highlight, false);
+        });
+
+        ["dragleave", "drop"].forEach((eventName) => {
+          dropArea.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight() {
+          dropArea.style.borderColor = "#58a6ff";
+          dropArea.style.backgroundColor = "#1c2128";
+        }
+
+        function unhighlight() {
+          dropArea.style.borderColor = "#30363d";
+          dropArea.style.backgroundColor = "#161b22";
+        }
+
+        // Обработка сброса файлов
+        dropArea.addEventListener("drop", function (e) {
+          const dt = e.dataTransfer;
+          const files = dt.files;
+          handleFiles(files);
+        });
+
+        // Обработка ввода тегов
+        tagInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === ",") {
+            e.preventDefault();
+            const tag = this.value.trim().replace(",", "");
+            if (tag && !tags.includes(tag)) {
+              addTag(tag);
+              this.value = "";
+            }
+          }
+        });
+
+        // Обработка публикации
+        publishBtn.addEventListener("click", function () {
+          publishPost();
+        });
+      }
+
+      function handleFiles(files) {
+        selectedFiles = Array.from(files);
+        showPreview();
+      }
+
+      function showPreview() {
+        const previewContainer = document.getElementById("preview-container");
+        const preview = document.getElementById("preview");
+
+        preview.innerHTML = "";
+
+        if (selectedFiles.length === 0) {
+          previewContainer.classList.remove("show");
+          return;
+        }
+
+        previewContainer.classList.add("show");
+
+        selectedFiles.forEach((file) => {
+          const reader = new FileReader();
+
+          reader.onload = function (e) {
+            let mediaElement;
+
+            if (file.type.startsWith("image/")) {
+              mediaElement = document.createElement("img");
+              mediaElement.src = e.target.result;
+              mediaElement.className = "preview";
+            } else if (file.type.startsWith("video/")) {
+              mediaElement = document.createElement("video");
+              mediaElement.src = e.target.result;
+              mediaElement.controls = true;
+              mediaElement.className = "preview";
+            } else {
+              mediaElement = document.createElement("div");
+              mediaElement.textContent = `Файл: ${file.name}`;
+              mediaElement.className = "preview";
+            }
+
+            preview.appendChild(mediaElement);
+          };
+
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function addTag(tagText) {
+        tags.push(tagText);
+
+        const tagsContainer = document.getElementById("tags-container");
+        const tagElement = document.createElement("div");
+        tagElement.className = "tag";
+        tagElement.innerHTML = `
+                ${tagText}
+                <i class="fas fa-times" data-tag="${tagText}"></i>
+            `;
+
+        tagsContainer.appendChild(tagElement);
+
+        // Добавляем обработчик удаления тега
+        tagElement.querySelector("i").addEventListener("click", function () {
+          const tagToRemove = this.getAttribute("data-tag");
+          tags = tags.filter((tag) => tag !== tagToRemove);
+          this.parentElement.remove();
+        });
+      }
+
+      function publishPost() {
+        const title = document.getElementById("title").value;
+        const description = document.getElementById("description").value;
+        const visibility = document.getElementById("visibility").value;
+
+        if (selectedFiles.length === 0) {
+          showToast("Пожалуйста, выберите файл для публикации", "error");
+          return;
+        }
+
+        if (!title.trim()) {
+          showToast("Пожалуйста, введите название публикации", "error");
+          return;
+        }
+
+        // Создаем новый пост
+        const newPost = {
+          id: Date.now(),
+          userId: appData.currentUser.id,
+          userName: appData.currentUser.name,
+          userHandle: appData.currentUser.username,
+          userAvatar: appData.currentUser.avatar,
+          title: title,
+          description: description,
+          media: {
+            type: selectedFiles[0].type.startsWith("image/")
+              ? "image"
+              : "video",
+            url: URL.createObjectURL(selectedFiles[0]),
+            alt: title,
+          },
+          tags: tags,
+          time: "Только что",
+          reactions: { like: 0, laugh: 0, wow: 0, sad: 0 },
+          comments: [],
+        };
+
+        // Добавляем пост в данные
+        appData.posts.unshift(newPost);
+
+        // Добавляем пост в профиль пользователя
+        const userPost = {
+          id: newPost.id,
+          title: title,
+          image: newPost.media.url,
+          date: "Только что",
+          likes: 0,
+          comments: 0,
+        };
+
+        appData.userPosts.unshift(userPost);
+        appData.currentUser.postsCount++;
+
+        // Показываем уведомление
+        showToast("Публикация успешно загружена!", "success");
+
+        // Сбрасываем форму
+        resetUploadForm();
+
+        // Переключаемся на ленту
+        switchTab("feed");
+      }
+
+      function resetUploadForm() {
+        document.getElementById("title").value = "";
+        document.getElementById("description").value = "";
+        document.getElementById("tag-input").value = "";
+
+        tags = [];
+        document.getElementById("tags-container").innerHTML = "";
+
+        selectedFiles = [];
+        document.getElementById("file-input").value = "";
+        document.getElementById("preview-container").classList.remove("show");
+      }
+
+      // Инициализация вкладки ленты
+      function initializeFeedTab() {
+        const searchBtn = document.querySelector(".search-btn");
+        const searchInput = document.querySelector(".search-input");
+        const feedFilter = document.getElementById("feed-filter");
+
+        // Обработка поиска
+        searchBtn.addEventListener("click", performSearch);
+        searchInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") performSearch();
+        });
+
+        // Обработка фильтра
+        feedFilter.addEventListener("change", function () {
+          loadFeedPosts();
+        });
+
+        // Имитация загрузки новых постов при прокрутке
+        window.addEventListener("scroll", function () {
+          if (currentTab !== "feed") return;
+
+          const scrollPosition = window.innerHeight + window.scrollY;
+          const pageHeight = document.documentElement.scrollHeight;
+
+          if (scrollPosition >= pageHeight - 100) {
+            loadMorePosts();
+          }
+        });
+      }
+
+      function loadFeedPosts() {
+        const feedPosts = document.getElementById("feed-posts");
+        const loading = document.getElementById("loading");
+        const filter = document.getElementById("feed-filter").value;
+
+        feedPosts.innerHTML = "";
+        loading.style.display = "block";
+
+        // Имитация задержки загрузки
+        setTimeout(() => {
+          // Клонируем посты для сортировки
+          let postsToShow = [...appData.posts];
+
+          // Применяем фильтр
+          switch (filter) {
+            case "newest":
+              // Уже отсортировано (новые первыми)
+              break;
+            case "popular":
+              postsToShow.sort((a, b) => {
+                const totalReactionsA = Object.values(a.reactions).reduce(
+                  (sum, val) => sum + val,
+                  0
+                );
+                const totalReactionsB = Object.values(b.reactions).reduce(
+                  (sum, val) => sum + val,
+                  0
+                );
+                return totalReactionsB - totalReactionsA;
+              });
+              break;
+            case "oldest":
+              postsToShow.sort((a, b) => a.id - b.id);
+              break;
+            case "most-commented":
+              postsToShow.sort((a, b) => b.comments.length - a.comments.length);
+              break;
+          }
+
+          // Отображаем посты
+          postsToShow.forEach((post) => {
+            const postElement = createPostElement(post);
+            feedPosts.appendChild(postElement);
+          });
+
+          loading.style.display = "none";
+        }, 500);
+      }
+
+      function loadMorePosts() {
+        const loading = document.getElementById("loading");
+        loading.style.display = "block";
+
+        // Имитация загрузки дополнительных постов
+        setTimeout(() => {
+          // В реальном приложении здесь был бы запрос к серверу
+          loading.style.display = "none";
+          showToast("Нет больше постов для загрузки", "info");
+        }, 1000);
+      }
+
+      function createPostElement(post) {
+        const template = document.getElementById("post-template");
+        const postElement = template.content.cloneNode(true);
+
+        // Заполняем данными
+        postElement
+          .querySelector(".post")
+          .setAttribute("data-post-id", post.id);
+        postElement.querySelector(".user-avatar").src = post.userAvatar;
+        postElement.querySelector(".user-avatar").alt = post.userName;
+        postElement.querySelector(".user-name").textContent = post.userName;
+        postElement.querySelector(".user-handle").textContent = post.userHandle;
+        postElement.querySelector(".post-time").textContent = post.time;
+        postElement.querySelector(".post-title").textContent = post.title;
+        postElement.querySelector(".post-description").textContent =
+          post.description;
+
+        // Добавляем медиа
+        const mediaContainer = postElement.querySelector(".post-media");
+        if (post.media.type === "image") {
+          const img = document.createElement("img");
+          img.src = post.media.url;
+          img.alt = post.media.alt;
+          img.className = "post-image";
+          mediaContainer.appendChild(img);
+        } else if (post.media.type === "video") {
+          const video = document.createElement("video");
+          video.src = post.media.url;
+          video.controls = true;
+          video.className = "post-image";
+          mediaContainer.appendChild(video);
+        }
+
+        // Добавляем теги
+        const tagsContainer = postElement.querySelector(".post-tags");
+        post.tags.forEach((tag) => {
+          const tagElement = document.createElement("span");
+          tagElement.className = "post-tag";
+          tagElement.textContent = `#${tag}`;
+          tagsContainer.appendChild(tagElement);
+        });
+
+        // Устанавливаем счетчики реакций
+        postElement.querySelector(".like-count").textContent =
+          post.reactions.like;
+        postElement.querySelector(".laugh-count").textContent =
+          post.reactions.laugh;
+        postElement.querySelector(".wow-count").textContent =
+          post.reactions.wow;
+        postElement.querySelector(".sad-count").textContent =
+          post.reactions.sad;
+
+        // Проверяем, есть ли реакция пользователя
+        const userReaction = userReactions[post.id];
+        if (userReaction) {
+          const reactionBtn = postElement.querySelector(`.${userReaction}-btn`);
+          if (reactionBtn) {
+            reactionBtn.classList.add("active");
+            reactionBtn.querySelector("i").classList.remove("far");
+            reactionBtn.querySelector("i").classList.add("fas");
+          }
+        }
+
+        // Добавляем комментарии
+        const commentsList = postElement.querySelector(".comments-list");
+        post.comments.forEach((comment) => {
+          const commentElement = createCommentElement(comment);
+          commentsList.appendChild(commentElement);
+        });
+
+        // Добавляем обработчики событий
+        const postDom = postElement.querySelector(".post");
+
+        // Обработчики реакций
+        postDom.querySelectorAll(".reaction-btn").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const reactionType = this.getAttribute("data-reaction");
+            handleReaction(post.id, reactionType, this);
+          });
+        });
+
+        // Обработчик комментариев
+        const commentBtn = postDom.querySelector(".comment-btn");
+        const commentSection = postDom.querySelector(".comment-section");
+        commentBtn.addEventListener("click", function () {
+          commentSection.classList.toggle("show");
+        });
+
+        // Обработчик формы комментария
+        const commentForm = postDom.querySelector(".comment-form");
+        commentForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          const input = this.querySelector(".comment-input");
+          const commentText = input.value.trim();
+
+          if (commentText) {
+            addComment(post.id, commentText);
+            input.value = "";
+          }
+        });
+
+        // Обработчики утилит
+        postDom
+          .querySelector(".download-btn")
+          .addEventListener("click", function (e) {
+            e.preventDefault();
+            downloadPost(post.id);
+          });
+
+        postDom
+          .querySelector(".copy-link-btn")
+          .addEventListener("click", function (e) {
+            e.preventDefault();
+            copyPostLink(post.id);
+          });
+
+        return postElement;
+      }
+
+      function createCommentElement(comment) {
+        const template = document.getElementById("comment-template");
+        const commentElement = template.content.cloneNode(true);
+
+        commentElement
+          .querySelector(".comment")
+          .setAttribute("data-comment-id", comment.id);
+        commentElement.querySelector(".comment-user-avatar").src =
+          comment.userAvatar;
+        commentElement.querySelector(".comment-user-avatar").alt =
+          comment.userName;
+        commentElement.querySelector(".comment-user-name").textContent =
+          comment.userName;
+        commentElement.querySelector(".comment-time").textContent =
+          comment.time;
+        commentElement.querySelector(".comment-text").textContent =
+          comment.text;
+        commentElement.querySelector(".comment-like-count").textContent =
+          comment.likes;
+
+        // Добавляем обработчики
+        const commentDom = commentElement.querySelector(".comment");
+
+        commentDom
+          .querySelector(".like-comment-btn")
+          .addEventListener("click", function () {
+            likeComment(comment.id);
+          });
+
+        commentDom
+          .querySelector(".reply-btn")
+          .addEventListener("click", function () {
+            // В реальном приложении здесь была бы логика ответа на комментарий
+            showToast(
+              "Функция ответа на комментарий будет реализована в будущем",
+              "info"
+            );
+          });
+
+        return commentElement;
+      }
+
+      function handleReaction(postId, reactionType, button) {
+        const post = appData.posts.find((p) => p.id === postId);
+        if (!post) return;
+
+        const previousReaction = userReactions[postId];
+
+        // Если пользователь уже поставил такую же реакцию, убираем ее
+        if (previousReaction === reactionType) {
+          post.reactions[reactionType]--;
+          userReactions[postId] = null;
+          button.classList.remove("active");
+          button.querySelector("i").classList.remove("fas");
+          button.querySelector("i").classList.add("far");
+        } else {
+          // Если была другая реакция, убираем ее
+          if (previousReaction) {
+            post.reactions[previousReaction]--;
+            const prevButton = document.querySelector(
+              `.post[data-post-id="${postId}"] .${previousReaction}-btn`
+            );
+            if (prevButton) {
+              prevButton.classList.remove("active");
+              prevButton.querySelector("i").classList.remove("fas");
+              prevButton.querySelector("i").classList.add("far");
+            }
+          }
+
+          // Ставим новую реакцию
+          post.reactions[reactionType]++;
+          userReactions[postId] = reactionType;
+          button.classList.add("active");
+          button.querySelector("i").classList.remove("far");
+          button.querySelector("i").classList.add("fas");
+        }
+
+        // Обновляем счетчики
+        const countElement = button.querySelector("span");
+        countElement.textContent = post.reactions[reactionType];
+
+        // Обновляем общее количество лайков пользователя (если это его пост)
+        if (post.userId === appData.currentUser.id) {
+          appData.currentUser.likesCount = Object.values(post.reactions).reduce(
+            (sum, val) => sum + val,
+            0
+          );
+          updateProfileInfo();
+        }
+      }
+
+      function addComment(postId, commentText) {
+        const post = appData.posts.find((p) => p.id === postId);
+        if (!post) return;
+
+        const newComment = {
+          id: Date.now(),
+          userId: appData.currentUser.id,
+          userName: appData.currentUser.name,
+          userAvatar: appData.currentUser.avatar,
+          text: commentText,
+          time: "Только что",
+          likes: 0,
+          replies: [],
+        };
+
+        post.comments.push(newComment);
+
+        // Находим пост в DOM и добавляем комментарий
+        const postElement = document.querySelector(
+          `.post[data-post-id="${postId}"]`
+        );
+        if (postElement) {
+          const commentsList = postElement.querySelector(".comments-list");
+          const commentElement = createCommentElement(newComment);
+          commentsList.appendChild(commentElement);
+
+          // Прокручиваем к новому комментарию
+          commentElement.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+          });
+        }
+
+        showToast("Комментарий добавлен", "success");
+      }
+
+      function likeComment(commentId) {
+        // Находим комментарий во всех постах
+        for (const post of appData.posts) {
+          const comment = post.comments.find((c) => c.id === commentId);
+          if (comment) {
+            comment.likes++;
+
+            // Обновляем DOM
+            const commentElement = document.querySelector(
+              `.comment[data-comment-id="${commentId}"] .comment-like-count`
+            );
+            if (commentElement) {
+              commentElement.textContent = comment.likes;
+            }
+
+            break;
+          }
+        }
+      }
+
+      function downloadPost(postId) {
+        const post = appData.posts.find((p) => p.id === postId);
+        if (!post) return;
+
+        // В реальном приложении здесь была бы логика скачивания файла
+        showToast(`Начинается скачивание: ${post.title}`, "success");
+
+        // Имитация скачивания
+        setTimeout(() => {
+          showToast("Файл успешно скачан!", "success");
+        }, 1500);
+      }
+
+      function copyPostLink(postId) {
+        const link = `${window.location.origin}/post/${postId}`;
+
+        // Используем Clipboard API если доступен
+        if (navigator.clipboard) {
+          navigator.clipboard
+            .writeText(link)
+            .then(() =>
+              showToast("Ссылка скопирована в буфер обмена", "success")
+            )
+            .catch(() => fallbackCopy(link));
+        } else {
+          fallbackCopy(link);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+
+        try {
+          document.execCommand("copy");
+          showToast("Ссылка скопирована в буфер обмена", "success");
+        } catch (err) {
+          showToast("Не удалось скопировать ссылку", "error");
+        }
+
+        document.body.removeChild(textArea);
+      }
+
+      function performSearch() {
+        const searchInput = document.querySelector(".search-input");
+        const query = searchInput.value.trim().toLowerCase();
+
+        if (!query) {
+          loadFeedPosts();
+          return;
+        }
+
+        const feedPosts = document.getElementById("feed-posts");
+        feedPosts.innerHTML = "";
+
+        // Фильтруем посты по запросу
+        const filteredPosts = appData.posts.filter((post) => {
+          return (
+            post.title.toLowerCase().includes(query) ||
+            post.description.toLowerCase().includes(query) ||
+            post.tags.some((tag) => tag.toLowerCase().includes(query)) ||
+            post.userName.toLowerCase().includes(query)
+          );
+        });
+
+        if (filteredPosts.length === 0) {
+          feedPosts.innerHTML =
+            '<p style="text-align: center; color: #8b949e; padding: 40px;">Ничего не найдено</p>';
+          return;
+        }
+
+        // Отображаем найденные посты
+        filteredPosts.forEach((post) => {
+          const postElement = createPostElement(post);
+          feedPosts.appendChild(postElement);
+        });
+      }
+
+      // Инициализация вкладки профиля
+      function initializeProfileTab() {
+        const avatarUploadBtn = document.getElementById("avatar-upload-btn");
+        const avatarInput = document.getElementById("avatar-input");
+        const editStatusBtn = document.getElementById("edit-status-btn");
+        const statusInput = document.getElementById("status-input");
+        const profileStatus = document.getElementById("profile-status");
+        const addFriendBtn = document.getElementById("add-friend-btn");
+        const profileFilter = document.getElementById("profile-filter");
+
+        // Обработка загрузки аватара
+        avatarUploadBtn.addEventListener("click", function () {
+          avatarInput.click();
+        });
+
+        avatarInput.addEventListener("change", function () {
+          if (this.files && this.files[0]) {
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+              document.getElementById("profile-avatar").src = e.target.result;
+              appData.currentUser.avatar = e.target.result;
+              showToast("Аватар успешно обновлен", "success");
+            };
+
+            reader.readAsDataURL(this.files[0]);
+          }
+        });
+
+        // Обработка изменения статуса
+        editStatusBtn.addEventListener("click", function () {
+          if (statusInput.classList.contains("hidden")) {
+            // Переходим в режим редактирования
+            statusInput.value = profileStatus.textContent;
+            statusInput.classList.remove("hidden");
+            profileStatus.classList.add("hidden");
+            this.textContent = "Сохранить статус";
+          } else {
+            // Сохраняем статус
+            const newStatus = statusInput.value.trim();
+            if (newStatus) {
+              profileStatus.textContent = newStatus;
+              appData.currentUser.status = newStatus;
+              showToast("Статус обновлен", "success");
+            }
+
+            statusInput.classList.add("hidden");
+            profileStatus.classList.remove("hidden");
+            this.textContent = "Изменить статус";
+          }
+        });
+
+        // Обработка добавления друзей
+        addFriendBtn.addEventListener("click", function () {
+          // В реальном приложении здесь была бы логика добавления друзей
+          showToast(
+            "Функция добавления друзей будет реализована в будущем",
+            "info"
+          );
+        });
+
+        // Обработка фильтра публикаций в профиле
+        profileFilter.addEventListener("change", function () {
+          loadUserPosts();
+        });
+      }
+
+      function updateProfileInfo() {
+        document.getElementById("profile-name").textContent =
+          appData.currentUser.name;
+        document.getElementById("profile-status").textContent =
+          appData.currentUser.status;
+        document.getElementById("profile-avatar").src =
+          appData.currentUser.avatar;
+        document.getElementById("posts-count").textContent =
+          appData.currentUser.postsCount;
+        document.getElementById("friends-count").textContent =
+          appData.currentUser.friendsCount;
+        document.getElementById("likes-count").textContent =
+          appData.currentUser.likesCount;
+      }
+
+      function loadUserPosts() {
+        const profilePosts = document.getElementById("profile-posts");
+        const filter = document.getElementById("profile-filter").value;
+
+        profilePosts.innerHTML = "";
+
+        // В реальном приложении здесь была бы фильтрация по типу контента
+        appData.userPosts.forEach((post) => {
+          const postElement = createProfilePostElement(post);
+          profilePosts.appendChild(postElement);
+        });
+      }
+
+      function createProfilePostElement(post) {
+        const template = document.getElementById("profile-post-template");
+        const postElement = template.content.cloneNode(true);
+
+        postElement
+          .querySelector(".profile-post")
+          .setAttribute("data-post-id", post.id);
+        postElement.querySelector(".profile-post-img").src = post.image;
+        postElement.querySelector(".profile-post-img").alt = post.title;
+        postElement.querySelector(".profile-post-title").textContent =
+          post.title;
+        postElement.querySelector(".profile-post-date").textContent = post.date;
+        postElement.querySelector(".profile-post-likes").textContent =
+          post.likes;
+        postElement.querySelector(".profile-post-comments").textContent =
+          post.comments;
+
+        // Добавляем обработчики
+        const postDom = postElement.querySelector(".profile-post");
+
+        postDom
+          .querySelector(".like-post-btn")
+          .addEventListener("click", function () {
+            // В реальном приложении здесь была бы логика лайка
+            const likesCount = parseInt(
+              this.querySelector(".profile-post-likes").textContent
+            );
+            this.querySelector(".profile-post-likes").textContent =
+              likesCount + 1;
+
+            // Обновляем общее количество лайков
+            appData.currentUser.likesCount++;
+            updateProfileInfo();
+          });
+
+        postDom.addEventListener("click", function (e) {
+          if (!e.target.closest(".profile-post-action")) {
+            // При клике на пост переходим на вкладку ленты
+            switchTab("feed");
+            // В реальном приложении здесь была бы навигация к конкретному посту
+            showToast(`Открываем публикацию: ${post.title}`, "info");
+          }
+        });
+
+        return postElement;
+      }
+
+      // Вспомогательные функции
+      function showToast(message, type = "info") {
+        // Создаем элемент тоста
+        const toast = document.createElement("div");
+        toast.className = "toast";
+
+        // Выбираем иконку в зависимости от типа
+        let icon = "info-circle";
+        if (type === "success") icon = "check-circle";
+        if (type === "error") icon = "exclamation-circle";
+        if (type === "info") icon = "info-circle";
+
+        toast.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <span>${message}</span>
+            `;
+
+        // Добавляем на страницу
+        document.body.appendChild(toast);
+
+        // Удаляем через 3 секунды
+        setTimeout(() => {
+          if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+          }
+        }, 3000);
+      }
+    </script>
+  </body>
+</html>

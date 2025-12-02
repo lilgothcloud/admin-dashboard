@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Log in</title>
+    <link rel="stylesheet" href="/style/login.css" />
+    <link rel="icon" href="/image/StarMace_icon.webp" type="image/x-icon" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="form-container">
+        <div class="logo">
+          <i class="fas fa-user-circle"></i>
+          <span>MyAccount</span>
+        </div>
+
+        <div class="header">
+          <h1>Login to Account</h1>
+          <p>Please enter your email and password to continue</p>
+        </div>
+
+        <form id="signin-form">
+          <div class="form-group">
+            <label for="email">Email address:</label>
+            <div class="input-with-icon">
+              <i class="fas fa-envelope"></i>
+              <input
+                type="email"
+                id="email"
+                placeholder="your.email@example.com"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password:</label>
+            <div class="input-with-icon">
+              <i class="fas fa-lock"></i>
+              <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="options">
+            <label class="checkbox-container">
+              <input type="checkbox" id="remember" />
+              <span>Remember password</span>
+            </label>
+            <a href="#" class="forgot-password">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="submit-btn">Sign In</button>
+        </form>
+
+        <div class="divider">
+          <span>Or continue with</span>
+        </div>
+
+        <div class="social-login">
+          <button class="social-btn google">
+            <i class="fab fa-google"></i> Google
+          </button>
+          <button class="social-btn facebook">
+            <i class="fab fa-facebook-f"></i> Facebook
+          </button>
+        </div>
+
+        <div class="signup-link">
+          Don't have an account? <a href="#">Sign up here</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document
+        .getElementById("signin-form")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const email = document.getElementById("email").value;
+          const password = document.getElementById("password").value;
+          const remember = document.getElementById("remember").checked;
+
+          // В реальном приложении здесь будет отправка данных на сервер
+          // Для демонстрации просто покажем alert
+          if (email && password) {
+            alert(
+              `Login attempt with:\nEmail: ${email}\nPassword: ${password}\nRemember me: ${
+                remember ? "Yes" : "No"
+              }\n\n(In a real application, this data would be sent to the server for authentication)`
+            );
+
+            // Сбросить форму после "отправки"
+            document.getElementById("email").value = "";
+            document.getElementById("password").value = "";
+            document.getElementById("remember").checked = false;
+          } else {
+            alert("Please fill in both email and password fields.");
+          }
+        });
+
+      // Добавляем функциональность кнопкам социальных сетей
+      document
+        .querySelector(".social-btn.google")
+        .addEventListener("click", function () {
+          alert("Google login would be implemented here.");
+        });
+
+      document
+        .querySelector(".social-btn.facebook")
+        .addEventListener("click", function () {
+          alert("Facebook login would be implemented here.");
+        });
+
+      // Функциональность ссылки "Forgot password?"
+      document
+        .querySelector(".forgot-password")
+        .addEventListener("click", function (e) {
+          e.preventDefault();
+          const email = document.getElementById("email").value || "your email";
+          alert(`A password reset link would be sent to ${email}`);
+        });
+    </script>
+  </body>
+</html>
